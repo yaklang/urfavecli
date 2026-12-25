@@ -15,6 +15,7 @@
 | 分类 | 原版 `urfave/cli v1.22.15` | `github.com/yaklang/urfavecli` | 关键文件 |
 |---|---|---|---|
 | **忽略未定义参数** | 遇到未注册的命令行参数直接报错退出 | 在 `App` 与 `Command` 新增 **`IgnoreUnknownFlags bool`**（默认 `false` 保持原版行为）。开启后静默忽略未知参数，自动向子命令透传；配合 `UseShortOptionHandling` 时可智能拆分短参数组合（如 `-abc` 中仅定义 `a`、`b`） | `app.go`、`command.go`、`parse.go`、`ignore_unknown_flags_test.go` |
+| **可选值 StringFlag** | `StringFlag` 必须跟参数值，裸用时会消费下一个参数或报错 | `StringFlag` 声明非空默认值（`Value`）时允许裸用并采用默认值；`parseIter` 在遇到 `--` 前补上默认值，其他 flag 与操作数不受影响 | `flag_string.go`、`app.go`、`command.go`、`parse.go`、`optional_string_flag_test.go` |
 | **Nil FlagSet 防御** | 对零值 `&cli.Context{}` 或未初始化 `flagSet` 调用 `NumFlags`/`IsSet`/`Set`/`GlobalSet`/`Args` 等方法会直接触发空指针 panic | 为 `Context` 与 `lookupGlobalFlagSet` 的相关访问器增加 `nil` 保护：查询返回零值/空切片，`Set`/`GlobalSet` 返回显式 `error`，避免运行时崩溃 | `context.go`、`ga_ws4_nil_flagset_test.go` |
 | **YAML 依赖升级与瘦身** | `altsrc` 依赖已停止维护的 `gopkg.in/yaml.v2`，导致业务工程被迫同时引入 `yaml.v2` 与 `yaml.v3` | `altsrc/yaml_file_loader.go` 迁移至 **`gopkg.in/yaml.v3`**，并新增 `normalizeYamlMaps` 递归兼容层，在保留 `yaml.v3` 标量语义的同时完全兼容 `MapInputSource` 的 `map[interface{}]interface{}` 查找逻辑 | `altsrc/yaml_file_loader.go` |
 | **锁定精简传递依赖** | 上游后续小版本（如 `v1.22.17`）会连带抬高 `BurntSushi/toml`、`go-md2man/v2` 等依赖版本 | 统一锁定为 `go 1.22.12`、`BurntSushi/toml v1.3.2`、`cpuguy83/go-md2man/v2 v2.0.4`、`gopkg.in/yaml.v3 v3.0.1` | `go.mod` |
